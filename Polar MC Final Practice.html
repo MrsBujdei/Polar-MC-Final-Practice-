@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NSML Senior Topic: Polar Coordinates & De Moivre's Theorem</title>
+    
+    <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      }
+    };
+    </script>
+    
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .intro {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .question-card {
+            background: #fff;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 5px solid #3498db;
+        }
+        .question-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .options {
+            list-style-type: none;
+            padding: 0;
+        }
+        .options li {
+            margin-bottom: 10px;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            transition: background 0.2s;
+        }
+        .option-label:hover {
+            background-color: #f0f8ff;
+        }
+        input[type="radio"] {
+            margin-right: 10px;
+        }
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn-check {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .btn-check:hover { background-color: #27ae60; }
+        .btn-hint {
+            background-color: #f39c12;
+            color: white;
+        }
+        .btn-hint:hover { background-color: #d35400; }
+        
+        .feedback, .hint-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .hint-box {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+        .explanation-text {
+            margin-top: 10px;
+            font-size: 0.95em;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>NSML Senior: Polar Coordinates Prep</h1>
+    
+    <div class="intro">
+        <p><strong>Topic:</strong> Graphs, Systems, De Moivre’s Theorem, Conics, and Ghost Points.</p>
+        <p><strong>Rules:</strong> NO CALCULATOR.</p>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <script>
+        // Note: We use double backslashes (\\) here so that JavaScript outputs a single backslash (\) for MathJax to read.
+        const quizData = [
+            {
+                id: 1,
+                q: "Which of the following polar coordinate pairs represents the same point as the rectangular coordinate $P(-2, 2\\sqrt{3})$?",
+                options: [
+                    { text: "$(4, \\frac{2\\pi}{3})$", correct: true, rationale: "Correct! $r = \\sqrt{(-2)^2 + (2\\sqrt{3})^2} = 4$. The point is in QII. Reference angle is $\\frac{\\pi}{3}$, so $\\theta = \\frac{2\\pi}{3}$." },
+                    { text: "$(4, \\frac{5\\pi}{6})$", correct: false, rationale: "Incorrect. This angle would correspond to a tangent of $-\\frac{\\sqrt{3}}{3}$." },
+                    { text: "$(-4, \\frac{2\\pi}{3})$", correct: false, rationale: "Incorrect. A negative radius would project this point into QIV." },
+                    { text: "$(4, \\frac{4\\pi}{3})$", correct: false, rationale: "Incorrect. This angle is in QIII." }
+                ],
+                hint: "Calculate $r = \\sqrt{x^2+y^2}$ and identify the quadrant (QII) to find $\\theta$."
+            },
+            {
+                id: 2,
+                q: "Convert the Cartesian equation $x^2 + y^2 - 6y = 0$ into a polar equation.",
+                options: [
+                    { text: "$r = 6\\cos \\theta$", correct: false, rationale: "Incorrect. This would be $x^2 + y^2 - 6x = 0$." },
+                    { text: "$r = 6\\sin \\theta$", correct: true, rationale: "Correct! Substitute $r^2$ for $x^2+y^2$ and $r\\sin\\theta$ for $y$: $r^2 - 6r\\sin\\theta = 0 \\implies r = 6\\sin\\theta$." },
+                    { text: "$r = 3\\sin \\theta$", correct: false, rationale: "Incorrect. This would represent a circle with diameter 3." },
+                    { text: "$r^2 = 36$", correct: false, rationale: "Incorrect. This is a circle centered at the origin." }
+                ],
+                hint: "Use substitutions $x^2+y^2 = r^2$ and $y = r\\sin\\theta$."
+            },
+            {
+                id: 3,
+                q: "Let $z = 1 - i$. Using De Moivre's Theorem, determine the value of $z^{10}$.",
+                options: [
+                    { text: "$-32i$", correct: true, rationale: "Correct! $r=\\sqrt{2}, \\theta=-\\frac{\\pi}{4}$. $z^{10} = (\\sqrt{2})^{10} \\text{cis}(-\\frac{10\\pi}{4}) = 32 \\text{cis}(-\\frac{5\\pi}{2}) = 32(0-i) = -32i$." },
+                    { text: "$32i$", correct: false, rationale: "Incorrect. Check the rotation direction. $-\\frac{5\\pi}{2}$ is coterminal with $\\frac{3\\pi}{2}$." },
+                    { text: "$-32$", correct: false, rationale: "Incorrect. The result is purely imaginary." },
+                    { text: "$32 - 32i$", correct: false, rationale: "Incorrect." }
+                ],
+                hint: "Convert to polar form $(r, \\theta)$, raise $r$ to the 10th power, and multiply $\\theta$ by 10."
+            },
+            {
+                id: 4,
+                q: "Identify the type of curve and orientation for $r = 2 - 3\\sin \\theta$.",
+                options: [
+                    { text: "Cardioid, symmetric about y-axis", correct: false, rationale: "Incorrect. A cardioid requires $a/b = 1$." },
+                    { text: "Limaçon with inner loop, symmetric about y-axis", correct: true, rationale: "Correct! Since $a < b$ (2 < 3), it has a loop. Sine implies y-axis symmetry." },
+                    { text: "Limaçon with dimple, symmetric about x-axis", correct: false, rationale: "Incorrect. Sine is not symmetric about the x-axis." },
+                    { text: "Limaçon with inner loop, symmetric about x-axis", correct: false, rationale: "Incorrect. Check the symmetry axis for sine." }
+                ],
+                hint: "Compare coefficients $a$ and $b$ in $r = a - b\\sin\\theta$. If $a < b$, there is a loop."
+            },
+            {
+                id: 5,
+                q: "Find the sum of the real parts of the three distinct cube roots of $8i$.",
+                options: [
+                    { text: "$0$", correct: true, rationale: "Correct! Roots of unity (or any number centered at origin) sum to 0. Thus, the sum of real parts is 0." },
+                    { text: "$\\sqrt{3}$", correct: false, rationale: "Incorrect. This is the real part of only one root." },
+                    { text: "$2\\sqrt{3}$", correct: false, rationale: "Incorrect." },
+                    { text: "$3$", correct: false, rationale: "Incorrect." }
+                ],
+                hint: "The roots form an equilateral triangle centered at the origin in the complex plane."
+            },
+            {
+                id: 6,
+                q: "Determine the eccentricity $e$ and directrix for the conic $r = \\frac{6}{2 - \\cos \\theta}$.",
+                options: [
+                    { text: "$e = 1$, directrix $x = -6$", correct: false, rationale: "Incorrect. You must normalize the constant in the denominator to 1." },
+                    { text: "$e = \\frac{1}{2}$, directrix $x = -6$", correct: true, rationale: "Correct! Divide by 2: $r = \\frac{3}{1 - 0.5\\cos\\theta}$. $e=0.5$. $ep=3 \\implies 0.5p=3 \\implies p=6$. Negative cosine means directrix is left ($x=-6$)." },
+                    { text: "$e = \\frac{1}{2}$, directrix $x = 6$", correct: false, rationale: "Incorrect. Negative cosine implies the directrix is to the left." },
+                    { text: "$e = 2$, directrix $x = 3$", correct: false, rationale: "Incorrect." }
+                ],
+                hint: "Rewrite in standard form $r = \\frac{ep}{1 \\pm e\\cos\\theta}$ by dividing numerator and denominator by 2."
+            },
+            {
+                id: 7,
+                q: "Find the area of the region enclosed by one petal of $r = 4\\cos(3\\theta)$.",
+                options: [
+                    { text: "$\\frac{4\\pi}{3}$", correct: true, rationale: "Correct! $A = \\frac{1}{2}\\int_{-\\pi/6}^{\\pi/6} (4\\cos 3\\theta)^2 d\\theta = \\frac{16}{2} \\cdot \\frac{1}{2} \\cdot \\frac{\\pi}{3} = \\frac{4\\pi}{3}$." },
+                    { text: "$4\\pi$", correct: false, rationale: "Incorrect. This is the total area." },
+                    { text: "$\\frac{2\\pi}{3}$", correct: false, rationale: "Incorrect. Did you forget to square $r$?" },
+                    { text: "$\\frac{16\\pi}{3}$", correct: false, rationale: "Incorrect." }
+                ],
+                hint: "Formula: $A = \\frac{1}{2} \\int r^2 d\\theta$. One petal spans a width of $\\pi/3$."
+            },
+            {
+                id: 8,
+                q: "Point $P$ is $(2, \\frac{\\pi}{3})$. Which is NOT another valid polar representation?",
+                options: [
+                    { text: "$(2, -\\frac{5\\pi}{3})$", correct: false, rationale: "Valid. This is $\\frac{\\pi}{3} - 2\\pi$." },
+                    { text: "$(-2, \\frac{4\\pi}{3})$", correct: false, rationale: "Valid. This is $(-r, \\theta + \\pi)$." },
+                    { text: "$(-2, -\\frac{2\\pi}{3})$", correct: false, rationale: "Valid. This is $(-r, \\theta - \\pi)$." },
+                    { text: "$(-2, \\frac{\\pi}{3})$", correct: true, rationale: "Correct! This point is reflected through the origin into QIII, so it is NOT point P." }
+                ],
+                hint: "A point $(r, \\theta)$ is equivalent to $(-r, \\theta + \\pi)$."
+            },
+            {
+                id: 9,
+                q: "For $r = 1 + \\cos \\theta$ and $r = 1 - \\cos \\theta$, describe the intersection at the pole.",
+                options: [
+                    { text: "Simultaneous solution", correct: false, rationale: "Incorrect. They are 0 at different angles ($\\pi$ vs $0$)." },
+                    { text: "Geometric intersection ('ghost point')", correct: true, rationale: "Correct! The graphs cross at the origin, but the particle on the first curve arrives at $\\theta=\\pi$ while the second arrives at $\\theta=0$. They never satisfy the system simultaneously." },
+                    { text: "Neither", correct: false, rationale: "Incorrect." },
+                    { text: "Asymptotic approach", correct: false, rationale: "Incorrect." }
+                ],
+                hint: "Do they reach the radius $r=0$ at the same angle $\\theta$?"
+            },
+            {
+                id: 10,
+                q: "How many geometric points of intersection exist between $r = 2$ and $r^2 = 8\\cos(2\\theta)$ for $0 \\le \\theta < 2\\pi$?",
+                options: [
+                    { text: "0", correct: false, rationale: "Incorrect." },
+                    { text: "2", correct: false, rationale: "Incorrect." },
+                    { text: "4", correct: true, rationale: "Correct! $2^2 = 8\\cos(2\\theta) \\implies \\cos(2\\theta) = 0.5$. Solutions for $2\\theta$ yield 4 values for $\\theta$ within the domain." },
+                    { text: "8", correct: false, rationale: "Incorrect." }
+                ],
+                hint: "Substitute $r=2$ into the lemniscate equation and solve for $\\theta$."
+            }
+        ];
+
+        const container = document.getElementById('quiz-container');
+
+        quizData.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            
+            let optionsHtml = '';
+            item.options.forEach((opt, optIndex) => {
+                optionsHtml += `
+                    <li>
+                        <label class="option-label">
+                            <input type="radio" name="q${index}" value="${optIndex}">
+                            <span>${opt.text}</span>
+                        </label>
+                    </li>
+                `;
+            });
+
+            card.innerHTML = `
+                <div class="question-text">${index + 1}. ${item.q}</div>
+                <ul class="options">${optionsHtml}</ul>
+                <div class="controls">
+                    <button class="btn-check" onclick="checkAnswer(${index})">Check Answer</button>
+                    <button class="btn-hint" onclick="toggleHint(${index})">Show Hint</button>
+                </div>
+                <div id="hint-${index}" class="hint-box">
+                    <strong>Hint:</strong> ${item.hint}
+                </div>
+                <div id="feedback-${index}" class="feedback"></div>
+            `;
+            container.appendChild(card);
+        });
+
+        function checkAnswer(qIndex) {
+            const radios = document.getElementsByName(`q${qIndex}`);
+            let selectedValue = null;
+            
+            for (const radio of radios) {
+                if (radio.checked) {
+                    selectedValue = parseInt(radio.value);
+                    break;
+                }
+            }
+
+            const feedbackDiv = document.getElementById(`feedback-${qIndex}`);
+            
+            if (selectedValue === null) {
+                alert("Please select an answer first.");
+                return;
+            }
+
+            const question = quizData[qIndex];
+            const isCorrect = question.options[selectedValue].correct;
+            const rationale = question.options[selectedValue].rationale;
+            
+            feedbackDiv.style.display = 'block';
+            feedbackDiv.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+            feedbackDiv.innerHTML = `
+                <strong>${isCorrect ? 'Correct!' : 'Incorrect.'}</strong>
+                <div class="explanation-text">${rationale}</div>
+            `;
+
+            if (window.MathJax) {
+                MathJax.typesetPromise([feedbackDiv]);
+            }
+        }
+
+        function toggleHint(qIndex) {
+            const hintDiv = document.getElementById(`hint-${qIndex}`);
+            if (hintDiv.style.display === 'none' || hintDiv.style.display === '') {
+                hintDiv.style.display = 'block';
+                if (window.MathJax) {
+                    MathJax.typesetPromise([hintDiv]);
+                }
+            } else {
+                hintDiv.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
